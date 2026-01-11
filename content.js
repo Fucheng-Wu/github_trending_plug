@@ -1,22 +1,41 @@
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  console.log('收到消息:', message);
   if (message.action === 'parseTrendingPage') {
-    const result = parseTrendingPage();
-    sendResponse(result);
+    parseTrendingPage().then(sendResponse);
+    return true;
   }
 });
 
-function parseTrendingPage() {
+async function translateText(text) {
+  if (!text || text === '无描述') return text;
+  
+  try {
+    const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|zh-CN`);
+    const data = await response.json();
+    
+    if (data.responseStatus === 200 && data.responseData) {
+      return data.responseData.translatedText;
+    }
+    return text;
+  } catch (error) {
+    console.error('翻译失败:', error);
+    return text;
+  }
+}
+
+async function parseTrendingPage() {
   try {
     const repositories = [];
     
     const repoElements = document.querySelectorAll('article.Box-row');
     
-    repoElements.forEach((element) => {
+    for (const element of repoElements) {
       const repo = extractRepoInfo(element);
       if (repo) {
+        repo.description = await translateText(repo.description);
         repositories.push(repo);
       }
-    });
+    }
 
     if (repositories.length === 0) {
       return { success: false, error: '未找到任何项目' };
@@ -75,3 +94,21 @@ function extractRepoInfo(element) {
 }
 
 console.log('GitHub Trending Content Script 已加载');
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    console.log('DOM 加载完成');
+    setTimeout(async () => {
+      console.log('页面加载完成，准备解析');
+      const result = await parseTrendingPage();
+      console.log('自动解析结果:', result);
+    }, 1000);
+  });
+} else {
+  console.log('页面已加载完成，准备解析');
+  setTimeout(async () => {
+    console.log('延迟解析');
+    const result = await parseTrendingPage();
+    console.log('自动解析结果:', result);
+  }, 1000);
+}

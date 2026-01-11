@@ -55,7 +55,7 @@ async function fetchTrendingData() {
       chrome.tabs.onUpdated.addListener(listener);
     });
 
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 3000));
 
     const result = await chrome.tabs.sendMessage(newTab.id, { action: 'parseTrendingPage' });
     
