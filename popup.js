@@ -34,6 +34,8 @@ async function loadTrendingData(forceRefresh = false) {
       if (response.success) {
         renderRepoList(response.data);
         hideLoading();
+        
+        startRealTimeTranslation(response.data);
       } else {
         showError(response.error || '获取数据失败');
       }
@@ -49,6 +51,8 @@ async function loadTrendingData(forceRefresh = false) {
         if (response.success) {
           renderRepoList(response.data);
           hideLoading();
+          
+          startRealTimeTranslation(response.data);
         } else {
           showError(response.error || '获取数据失败');
         }
@@ -57,6 +61,47 @@ async function loadTrendingData(forceRefresh = false) {
   } catch (error) {
     console.error('加载数据失败:', error);
     showError(error.message || '加载失败，请重试');
+  }
+}
+
+function startRealTimeTranslation(repositories) {
+  repositories.forEach((repo, index) => {
+    setTimeout(async () => {
+      try {
+        const translatedText = await translateText(repo.description);
+        updateRepoDescription(index, translatedText);
+      } catch (error) {
+        console.error(`项目 ${index} 翻译失败:`, error);
+      }
+    }, index * 500);
+  });
+}
+
+async function translateText(text) {
+  if (!text || text === '无描述') return text;
+  
+  try {
+    const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|zh-CN`);
+    const data = await response.json();
+    
+    if (data.responseStatus === 200 && data.responseData) {
+      return data.responseData.translatedText;
+    }
+    return text;
+  } catch (error) {
+    console.error('翻译失败:', error);
+    return text;
+  }
+}
+
+function updateRepoDescription(index, translatedText) {
+  const repoItems = repoListElement.querySelectorAll('.repo-item');
+  if (repoItems[index]) {
+    const descElement = repoItems[index].querySelector('.repo-description');
+    if (descElement) {
+      descElement.textContent = translatedText;
+      descElement.classList.add('translated');
+    }
   }
 }
 

@@ -1,29 +1,13 @@
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   console.log('收到消息:', message);
   if (message.action === 'parseTrendingPage') {
-    parseTrendingPage().then(sendResponse);
-    return true;
+    const result = parseTrendingPage();
+    sendResponse(result);
   }
 });
 
-async function translateText(text) {
-  if (!text || text === '无描述') return text;
-  
-  try {
-    const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|zh-CN`);
-    const data = await response.json();
-    
-    if (data.responseStatus === 200 && data.responseData) {
-      return data.responseData.translatedText;
-    }
-    return text;
-  } catch (error) {
-    console.error('翻译失败:', error);
-    return text;
-  }
-}
 
-async function parseTrendingPage() {
+function parseTrendingPage() {
   try {
     const repositories = [];
     
@@ -32,7 +16,6 @@ async function parseTrendingPage() {
     for (const element of repoElements) {
       const repo = extractRepoInfo(element);
       if (repo) {
-        repo.description = await translateText(repo.description);
         repositories.push(repo);
       }
     }
