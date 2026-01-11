@@ -1,0 +1,77 @@
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'parseTrendingPage') {
+    const result = parseTrendingPage();
+    sendResponse(result);
+  }
+});
+
+function parseTrendingPage() {
+  try {
+    const repositories = [];
+    
+    const repoElements = document.querySelectorAll('article.Box-row');
+    
+    repoElements.forEach((element) => {
+      const repo = extractRepoInfo(element);
+      if (repo) {
+        repositories.push(repo);
+      }
+    });
+
+    if (repositories.length === 0) {
+      return { success: false, error: '未找到任何项目' };
+    }
+
+    console.log(`成功解析 ${repositories.length} 个项目`);
+    return { success: true, data: repositories };
+  } catch (error) {
+    console.error('解析页面失败:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+function extractRepoInfo(element) {
+  try {
+    const titleElement = element.querySelector('h2 a');
+    if (!titleElement) return null;
+
+    const titleText = titleElement.textContent.trim();
+    const url = titleElement.href;
+    
+    const descriptionElement = element.querySelector('p');
+    const description = descriptionElement ? descriptionElement.textContent.trim() : '无描述';
+
+    const starsElement = element.querySelector('a[href*="/stargazers"]');
+    const stars = starsElement ? starsElement.textContent.trim() : '0';
+
+    const forksElement = element.querySelector('a[href*="/forks"]');
+    const forks = forksElement ? forksElement.textContent.trim() : '0';
+
+    const todayStarsElement = element.querySelector('span.d-inline-block.float-sm-right');
+    let todayStars = '0';
+    if (todayStarsElement) {
+      const match = todayStarsElement.textContent.match(/(\d+)\s*stars\s*today/i);
+      if (match) {
+        todayStars = match[1];
+      }
+    }
+
+    const [owner, name] = titleText.split('/').map(s => s.trim());
+
+    return {
+      name: name,
+      owner: owner,
+      fullName: titleText,
+      description: description,
+      stars: stars,
+      todayStars: todayStars,
+      forks: forks,
+      url: url
+    };
+  } catch (error) {
+    console.error('提取项目信息失败:', error);
+    return null;
+  }
+}
+
+console.log('GitHub Trending Content Script 已加载');

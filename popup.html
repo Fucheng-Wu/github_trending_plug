@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Trending</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0C5.37 0 0 5.37 0 12C0 17.31 3.435 21.795 8.205 23.385C8.805 23.49 9.03 23.13 9.03 22.815C9.03 22.53 9.015 21.585 9.015 20.58C6 21.135 5.22 19.845 4.98 19.17C4.845 18.81 4.26 17.745 3.75 17.46C3.33 17.235 2.73 16.68 3.735 16.665C4.68 16.65 5.355 17.535 5.58 17.91C6.66 19.725 8.385 19.215 9.075 18.9C9.18 18.12 9.495 17.595 9.84 17.295C7.17 16.995 4.38 15.96 4.38 11.37C4.38 10.065 4.845 8.985 5.61 8.145C5.49 7.845 5.07 6.615 5.73 4.935C5.73 4.935 6.735 4.62 9.03 6.195C9.99 5.925 11.01 5.79 12.03 5.79C13.05 5.79 14.07 5.925 15.03 6.195C17.325 4.605 18.33 4.935 18.33 4.935C18.99 6.615 18.57 7.845 18.45 8.145C19.215 8.985 19.68 10.05 19.68 11.37C19.68 15.975 16.875 16.995 14.205 17.295C14.64 17.67 15.015 18.405 15.015 19.545C15.015 21.18 15 22.5 15 22.815C15 23.13 15.225 23.505 15.825 23.385C20.565 21.79 24 17.305 24 12C24 5.37 18.63 0 12 0Z" fill="currentColor"/>
+          </svg>
+          <h1>GitHub Trending</h1>
+        </div>
+        <button id="refreshBtn" class="refresh-btn" title="刷新数据">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 2C4.68629 2 2 4.68629 2 8C2 11.3137 4.68629 14 8 14C11.3137 14 14 11.3137 14 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M14 2V8H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>加载中...</p>
+    </div>
+
+    <div id="empty" class="empty" style="display: none;">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 58C46.3594 58 58 46.3594 58 32C58 17.6406 46.3594 6 32 6C17.6406 6 6 17.6406 6 32C6 46.3594 17.6406 58 32 58Z" stroke="#E0E0E0" stroke-width="2"/>
+        <path d="M32 42V32M32 22H32.02" stroke="#E0E0E0" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <p>暂无数据</p>
+      <button id="retryBtn" class="retry-btn">重试</button>
+    </div>
+
+    <div id="error" class="error" style="display: none;">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 58C46.3594 58 58 46.3594 58 32C58 17.6406 46.3594 6 32 6C17.6406 6 6 17.6406 6 32C6 46.3594 17.6406 58 32 58Z" stroke="#FF5252" stroke-width="2"/>
+        <path d="M22 22L42 42M42 22L22 42" stroke="#FF5252" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <p id="errorMessage">加载失败</p>
+      <button id="retryErrorBtn" class="retry-btn">重试</button>
+    </div>
+
+    <div id="repoList" class="repo-list"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub Trending",
+  "version": "1.0.0",
+  "description": "获取并展示 GitHub Trending 页面中的热门项目信息",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://github.com/trending/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/trending/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
