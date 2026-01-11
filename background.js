@@ -26,6 +26,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 async function fetchTrendingData() {
   try {
+    // const cachedData = await getCachedData();
+    // if (cachedData) {
+    //   console.log('使用缓存数据');
+    //   return { success: true, data: cachedData, fromCache: true };
+    // }
+
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     
     if (tab.url && tab.url.includes('github.com/trending')) {
