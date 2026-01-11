@@ -26,30 +26,42 @@ retryErrorBtn.addEventListener('click', () => {
 
 async function loadTrendingData(forceRefresh = false) {
   showLoading();
+  console.log('开始加载数据, forceRefresh:', forceRefresh);
 
   try {
     if (forceRefresh) {
+      console.log('强制刷新数据');
       const response = await chrome.runtime.sendMessage({ action: 'fetchTrendingData' });
+      console.log('fetchTrendingData 响应:', response);
       
       if (response.success) {
+        console.log('数据获取成功，开始渲染');
         renderRepoList(response.data);
         hideLoading();
       } else {
+        console.error('数据获取失败:', response.error);
         showError(response.error || '获取数据失败');
       }
     } else {
+      console.log('尝试获取缓存数据');
       const cachedResponse = await chrome.runtime.sendMessage({ action: 'getCachedData' });
+      console.log('getCachedData 响应:', cachedResponse);
       
       if (cachedResponse) {
+        console.log('使用缓存数据，开始渲染');
         renderRepoList(cachedResponse);
         hideLoading();
       } else {
+        console.log('无缓存数据，获取新数据');
         const response = await chrome.runtime.sendMessage({ action: 'fetchTrendingData' });
+        console.log('fetchTrendingData 响应:', response);
         
         if (response.success) {
+          console.log('数据获取成功，开始渲染');
           renderRepoList(response.data);
           hideLoading();
         } else {
+          console.error('数据获取失败:', response.error);
           showError(response.error || '获取数据失败');
         }
       }
@@ -87,6 +99,7 @@ function showError(message) {
 }
 
 function renderRepoList(repositories) {
+  console.log('renderRepoList 开始, repositories:', repositories);
   if (!repositories || repositories.length === 0) {
     showEmpty();
     return;
@@ -96,6 +109,7 @@ function renderRepoList(repositories) {
   repoListElement.innerHTML = '';
 
   repositories.forEach((repo, index) => {
+    console.log(`渲染项目 ${index}:`, repo);
     const repoItem = createRepoItem(repo, index);
     repoListElement.appendChild(repoItem);
   });

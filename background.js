@@ -7,6 +7,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  console.log('Background 收到消息:', message);
   if (message.action === 'fetchTrendingData') {
     fetchTrendingData().then(sendResponse);
     return true;
@@ -25,15 +26,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 async function fetchTrendingData() {
   try {
-    const cachedData = await getCachedData();
-    if (cachedData) {
-      console.log('使用缓存数据');
-      return { success: true, data: cachedData, fromCache: true };
-    }
-
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     
     if (tab.url && tab.url.includes('github.com/trending')) {
+      console.log('当前页面是 GitHub Trending，直接解析');
       const result = await chrome.tabs.sendMessage(tab.id, { action: 'parseTrendingPage' });
       if (result && result.success) {
         await saveData(result.data);
